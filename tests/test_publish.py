@@ -34,11 +34,6 @@ with tempfile.TemporaryDirectory() as temp:
     note.write_text("正文\n![图](../附件/a%20b.png)",encoding="utf8")
     must_fail(p.prepare,"写作/测试.md")
     (p.VAULT/"附件/a b.png").write_bytes(b"image")
-    first = p.snapshot(p.VAULT)
-    assert p.snapshot(p.VAULT) == first
-    (note.parent/"秘密.md").write_text("private2")
-    second = p.snapshot(p.VAULT)
-    assert first != second and (first/"写作/秘密.md").read_text() == "private"
     meta = p.prepare("写作/测试.md")[0]
     assert "![图](image/" in meta["body"]
     must_fail(p.publish,"写作/测试.md","expired")

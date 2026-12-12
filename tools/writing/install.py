@@ -3,9 +3,6 @@ import json
 import shutil
 import hashlib
 import sys
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from backup import snapshot
-
 root = Path(__file__).resolve().parent
 vault = Path.home() / "Writing"
 article = root.parents[1] / "Article"
@@ -15,7 +12,6 @@ update = sys.argv[1:] == ["--update"]
 if update:
     if not (plugin / "manifest.json").is_file() or (vault / ".pending-blog").exists():
         raise SystemExit("请先确认已安装插件且没有待推送文章")
-    print("本地备份", snapshot(vault))
 else:
     vault.mkdir(exist_ok=True)
     if any(vault.iterdir()):
@@ -46,12 +42,12 @@ if not update:
     save("hotkeys",{"chuanxing:publish":[dict(modifiers=["Mod","Alt"],key="P")]})
 
 # Runtime files are release copies. Never load arbitrary code from a Git pull.
-for name in ["backup.py", "semantic.py", "catalog.py", "publish.py", "main.js", "studio.css"]:
+for name in ["semantic.py", "catalog.py", "publish.py", "main.js", "studio.css"]:
     dest = config / "snippets" / name if name == "studio.css" else plugin / name
     tmp = dest.with_suffix(dest.suffix + ".tmp")
     shutil.copyfile(root / name, tmp)
     tmp.replace(dest)
     assert dest.read_bytes() == (root / name).read_bytes()
-save("plugins/chuanxing/manifest",dict(id="chuanxing",name="穿行",version="1.1.0",
-    minAppVersion="1.5.0",description="本地备份、确认发表与重试推送。",author="穿行",isDesktopOnly=True))
-print("穿行 1.1.0", vault)
+save("plugins/chuanxing/manifest",dict(id="chuanxing",name="穿行",version="1.2.0",
+    minAppVersion="1.5.0",description="确认发表与重试推送。",author="穿行",isDesktopOnly=True))
+print("穿行 1.2.0", vault)

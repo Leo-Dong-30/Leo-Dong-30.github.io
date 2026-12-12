@@ -11,7 +11,6 @@ from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from catalog import build
-from backup import snapshot
 
 BLOG = Path(r"D:\Blog")
 VAULT = Path.home() / "Writing"
@@ -154,14 +153,8 @@ def publish(relative, token, *, use_model=True):
 if __name__ == "__main__":
     try:
         action, *args = sys.argv[1:]
-        if action == "backup":
-            result = dict(message=str(snapshot(VAULT)))
-        elif action == "preview":
+        if action == "preview":
             result = prepare(*args)[0]
-            try:
-                snapshot(VAULT)
-            except OSError:
-                result["backupWarning"] = "此次备份未完成，请检查磁盘空间与权限。"
         elif action == "publish":
             result = publish(*args)
         elif action == "retry":

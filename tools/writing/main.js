@@ -12,7 +12,6 @@ class Confirm extends Modal {
         const p = this.preview, el = this.contentEl;
         el.createEl('h2', {text: (p.fresh ? '发表 · ' : '更新 · ') + p.title});
         el.createEl('p', {text: p.count + ' 字 · ' + p.images.length + ' 张本地图片。全文和以下图片将公开并保留在 Git 历史中。'});
-        if (p.backupWarning) el.createEl('p', {text:p.backupWarning});
         for (const name of p.images) el.createEl('small', {text:name}).style.display='block';
         const body = el.createEl('pre', {text:p.body});
         Object.assign(body.style, {maxHeight:'40vh', overflow:'auto', whiteSpace:'pre-wrap'});
@@ -27,16 +26,6 @@ class Confirm extends Modal {
 
 module.exports = class Writing extends Plugin {
     onload() {
-        let saving = false;
-        const backup = async () => {
-            if (saving || this.busy) return;
-            saving = true;
-            try { await this.call('backup'); }
-            catch (e) { new Notice('本地备份失败，原稿仍在 Writing。' + e.message); }
-            finally { saving = false; }
-        };
-        this.app.workspace.onLayoutReady(backup);
-        this.registerInterval(window.setInterval(backup, 15 * 60 * 1000));
         this.addCommand({id:'publish',name:'发表当前文章',callback:()=>this.run(false)});
         this.addCommand({id:'retry',name:'重试推送',callback:()=>this.run(true)});
     }
