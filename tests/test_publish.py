@@ -49,17 +49,21 @@ with tempfile.TemporaryDirectory() as temp:
         return g(*args)
     with patch.object(p,"git",offline):
         assert "offline" in p.publish("写作/测试.md",meta["token"],use_model=False,choices=choices)["message"]
-    p.retry()
+    deployed = p.retry()["deployment"]
+    assert deployed["name"] == meta["name"] and deployed["commit"] == g("rev-parse","HEAD")
+    assert deployed["sha256"] == p.digest(meta["body"].encode()) and deployed["selected"] == "正文"
     home=json.loads(g("show","HEAD:data/home.json"))
     assert home == dict(pinned=meta["name"],excerpts={meta["name"]:"正文"})
     old = p.VAULT/"已发表"/meta["name"]
     note.rename(old)
     old.write_text("更新 #新文",encoding="utf8")
     rel = "已发表/"+old.name
-    p.publish(rel,p.prepare(rel)[0]["token"],use_model=False)
+    updated = p.publish(rel,p.prepare(rel)[0]["token"],use_model=False)["deployment"]
+    assert updated["sha256"] != deployed["sha256"] and updated["selected"] is None
     assert json.loads(g("show","HEAD:data/home.json"))["excerpts"] == {}
     unpin = dict(pin=False)
-    p.publish(rel,p.prepare(rel,unpin)[0]["token"],use_model=False,choices=unpin)
+    unpinned = p.publish(rel,p.prepare(rel,unpin)[0]["token"],use_model=False,choices=unpin)["deployment"]
+    assert not unpinned["pinned"] and unpinned["sha256"] == updated["sha256"]
     assert "pinned" not in json.loads(g("show","HEAD:data/home.json"))
     assert g("rev-parse","HEAD")==g("rev-parse","origin/main")
     assert "private" not in g("show","HEAD:data/articles.json")

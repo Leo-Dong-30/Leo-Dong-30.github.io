@@ -4,8 +4,14 @@ export function escapeHtml(value = '') {
     return span.innerHTML;
 }
 
+export function fetchContent(path) {
+    const version = new URLSearchParams(location.search).get('v');
+    if (/^[a-f0-9]{40}$/.test(version)) path += '?v=' + version;
+    return fetch(path, {cache: 'no-cache'});
+}
+
 export async function readJson(path) {
-    const response = await fetch(path);
+    const response = await fetchContent(path);
     if (!response.ok) throw Error(path + ' ' + response.status);
     return response.json();
 }

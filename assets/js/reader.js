@@ -1,4 +1,4 @@
-import {initTheme} from './shared.js';
+import {initTheme, fetchContent} from './shared.js';
 
 function setupContents(content) {
     const headings = [...content.querySelectorAll('h2')];
@@ -79,7 +79,7 @@ async function render(file, keyword) {
     date.dateTime = '20' + file.slice(0, 2) + '-' + file.slice(2, 4) + '-' + file.slice(4, 6);
     date.textContent = date.dateTime.replaceAll('-', '.');
 
-    const response = await fetch('Article/' + encodeURIComponent(file));
+    const response = await fetchContent('Article/' + encodeURIComponent(file));
     if (!response.ok) throw Error(String(response.status));
     const text = await response.text();
     content.textContent = text;

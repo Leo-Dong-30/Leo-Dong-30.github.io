@@ -125,7 +125,18 @@ async function test(browser) {
     await page.click('.sky-top a');
     await page.waitForSelector('#home:visible');
     await page.setViewportSize({width:1280,height:844});
-    await page.goto(base + 'Reading.html?file=' + encodeURIComponent(latest.file));
+    const version = 'a'.repeat(40);
+    const requests = [];
+    const capture = r => requests.push(new URL(r.url()));
+    page.on('request',capture);
+    const readerUrl = base + 'Reading.html?file=' + encodeURIComponent(latest.file);
+    await page.goto(readerUrl + '&v=' + version);
+    await page.waitForSelector('.rec-link');
+    page.off('request',capture);
+    for (const path of ['/Article/'+latest.file, '/data/articles.json']) {
+        assert.ok(requests.some(u=>decodeURIComponent(u.pathname)===path && u.searchParams.get('v')===version));
+    }
+    await page.goto(readerUrl);
     await page.waitForSelector('.rec-link');
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.route('**/data/articles.json', r => r.fulfill({status:503,body:'offline'}));

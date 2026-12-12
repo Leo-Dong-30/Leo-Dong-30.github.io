@@ -109,13 +109,15 @@ def prepare(relative, choices=None):
 def retry():
     pending = VAULT / ".pending-blog"
     check(pending.exists(), "没有待推送的文章")
-    commit, remote = pending.read_text().splitlines()
+    commit, remote, *snapshot = pending.read_text(encoding="utf8").splitlines()
     check(git("rev-parse", "HEAD") == commit and
           digest(git("remote", "get-url", "--push", "origin").encode()) == remote,
           "仓库或远程地址已更改，请检查后再推送")
     git("push", "origin", commit + ":refs/heads/main")
     pending.unlink()
-    return dict(message="已推送到 GitHub，网站部署可能需要一点时间")
+    if not snapshot:  # Pending push created by an earlier plugin version.
+        return dict(message="已推送到 GitHub，网站部署可能需要一点时间")
+    return dict(message="已推送，正在等待上线…", deployment=dict(commit=commit, **json.loads(snapshot[0])))
 
 
 def publish(relative, token, *, use_model=True, choices=None):
@@ -161,7 +163,13 @@ def publish(relative, token, *, use_model=True, choices=None):
             git("--literal-pathspecs", "restore", "--staged", "--",
                 *(p.relative_to(BLOG).as_posix() for p in saved))
         raise
-    pending.write_text(git("rev-parse", "HEAD") + "\n" + remote)
+    # Save only the published article's expected state, so retry works after archiving.
+    name = meta["name"]
+    node = next(n for n in json.loads(outputs[BLOG / "data/articles.json"])["nodes"] if n["file"] == name)
+    expected = dict(name=name, sha256=digest(meta["body"].encode()), excerpt=node["excerpt"],
+                    tags=node["tags"], count=node["char_count"], pinned=meta["pinned"],
+                    selected=meta["home"]["excerpts"].get(name))
+    pending.write_text(git("rev-parse", "HEAD") + "\n" + remote + "\n" + json.dumps(expected), encoding="utf8")
     try:
         result = retry()
         if warning:
