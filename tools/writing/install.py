@@ -48,6 +48,6 @@ for name in ["semantic.py", "catalog.py", "publish.py", "main.js", "studio.css"]
     shutil.copyfile(root / name, tmp)
     tmp.replace(dest)
     assert dest.read_bytes() == (root / name).read_bytes()
-save("plugins/chuanxing/manifest",dict(id="chuanxing",name="穿行",version="1.2.0",
-    minAppVersion="1.5.0",description="确认发表与重试推送。",author="穿行",isDesktopOnly=True))
-print("穿行 1.2.0", vault)
+save("plugins/chuanxing/manifest",dict(id="chuanxing",name="穿行",version="1.3.0",
+    minAppVersion="1.5.0",description="确认发表、首页置顶、原文摘录与重试推送。",author="穿行",isDesktopOnly=True))
+print("穿行 1.3.0", vault)

@@ -1,4 +1,4 @@
-﻿import {initTheme} from './shared.js';
+import {initTheme} from './shared.js';
 
 function setupContents(content) {
     const headings = [...content.querySelectorAll('h2')];
@@ -92,7 +92,7 @@ async function render(file, keyword) {
         content.style.whiteSpace = 'pre-wrap';
     }
 
-    import('./recommendations.js').then(m => m.showMetadata(file)).catch(console.warn);
+    const metadata = import('./recommendations.js').then(m => m.showMetadata(file)).catch(console.warn);
     window.renderMathInElement?.(content, {
         delimiters: [
             {left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false},
@@ -100,6 +100,16 @@ async function render(file, keyword) {
         ], throwOnError:false
     });
     setupContents(content);
+    // Restore only this history entry after visiting a tag or the graph, never on refresh.
+    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward' &&
+        Number.isFinite(history.state?.tagOffset)) {
+        await metadata;
+        const tags = document.getElementById('tags');
+        if (tags.childElementCount) {
+            window.scrollBy(0, tags.getBoundingClientRect().top - history.state.tagOffset);
+            return;
+        }
+    }
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     if (keyword && window.Mark) {
         new Mark(content).mark(keyword, {
@@ -111,13 +121,30 @@ async function render(file, keyword) {
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
-    if (document.referrer && new URL(document.referrer).origin === location.origin &&
-        new URL(document.referrer).pathname === new URL('index.html', location.href).pathname) {
-        document.getElementById('home').onclick = event => {
-            if (event.ctrlKey || event.metaKey || event.shiftKey || history.length < 2) return;
+    const tags = document.getElementById('tags');
+    tags.onclick = event => {
+        if (!event.target.closest('a') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        history.replaceState({tagOffset: tags.getBoundingClientRect().top}, '');
+        if (event.target.id === 'viewInGraph') {
+            const nav = window.navigation;
+            const previous = nav?.entries()[nav.currentEntry?.index - 1]?.url;
+            if (previous && new URL(previous).hash === event.target.hash &&
+                new URL(previous).origin === location.origin) {
+                event.preventDefault();
+                history.back();
+            }
+        }
+    };
+    const source = document.referrer && new URL(document.referrer);
+    if (source && source.origin === location.origin &&
+        ['.', 'index.html'].some(path => source.pathname === new URL(path, location.href).pathname)) {
+        const goBack = event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || history.length < 2 || location.hash) return;
             event.preventDefault();
             history.back();
         };
+        document.querySelector('header a').onclick = goBack;
+        document.getElementById('home').onclick = goBack;
     }
     const params = new URLSearchParams(location.search);
     render(params.get('file'), params.get('keyword')).catch(error => {

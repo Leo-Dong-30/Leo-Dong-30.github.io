@@ -1,67 +1,85 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>穿行冷风</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>穿行</title>
+    <link rel="stylesheet" href="assets/base.css">
     <link rel="stylesheet" href="assets/style.css">
-    <script defer src="https://unpkg.com/feather-icons"></script>
-    <script defer src="https://d3js.org/d3.v7.min.js"></script>
+    <script async src="https://unpkg.com/feather-icons"></script>
 </head>
 <body>
-
-    <header class="header" id="mainHeader">
-        <div class="logo">
-            <a href="index.html">穿行</a>
-        </div>
-
-        <nav class="nav">
-            <button class="nav-icon-btn active" id="btnGraph" title="知识星空">
-                <i data-feather="share-2" width="18"></i>
-            </button>
-            <button class="nav-icon-btn" id="btnTimeline" title="徒步路径">
-                <i data-feather="list" width="18"></i>
-            </button>
-            <div class="nav-divider"></div>
-
-            <a href="https://leo-dong-30.github.io/statistics-book/" target="_blank" class="nav-link-text" title="统计学笔记">
-                <i data-feather="book-open" width="18" style="vertical-align: middle; margin-right: 4px;"></i>
-                <span>统计学</span>
-            </a>
-
-            <div class="nav-divider"></div>
-
-            <button class="nav-icon-btn" id="themeButton" title="日/夜模式">
-                <i data-feather="moon" width="18"></i>
-            </button>
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+        } catch {}
+    </script>
+    <header>
+        <a class="brand" href="index.html">穿行</a>
+        <nav aria-label="站点导航">
+            <a href="#timeline">文集</a>
+            <a href="#graph">星空</a>
+            <a href="#about">关于</a>
+            <a href="#search" id="openSearch" title="搜索文章（/）" aria-expanded="false" aria-controls="searchBar">搜索</a>
+            <button type="button" id="themeButton" aria-label="切换日夜模式" title="切换日夜模式">☾</button>
         </nav>
+        <div id="searchBar" role="search" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+            </svg>
+            <input id="searchInput" type="search" placeholder="搜索文章" aria-label="搜索标题、标签与正文" autocomplete="off" enterkeyhint="search">
+            <button id="dismiss" type="button" aria-label="关闭搜索" title="关闭搜索（Esc）">
+                <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                    <path d="M4 4 16 16M16 4 4 16"/>
+                </svg>
+            </button>
+        </div>
     </header>
-
-    <div class="search-wrapper">
-        <div class="search-container">
-            <div class="search-input-group">
-                <input type="text" id="searchInput" placeholder="SEARCH ARTICLES...">
-                <div class="search-focus-line"></div>
-            </div>
-            <div class="search-slogan">
-                穿过人群，勿忘修行。
-            </div>
+    <main>
+        <p id="loading" role="status">载入文章…</p>
+        <div id="home" hidden>
+            <div id="pin" hidden><span class="label">↗ Pinned</span><a></a></div>
+            <h1 class="label">Latest</h1>
+            <div id="latest"></div>
+            <a class="all" href="#timeline">全部文章 →</a>
+            <footer>穿过人群，勿忘修行。</footer>
         </div>
-    </div>
-
-    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-
-        <div id="graph-view" class="active">
-            <div id="d3-container" style="width:100%; height:600px;"></div>
-            <div class="graph-popover" id="graphPopover"></div>
-            <div id="graph-loading" style="position: absolute; top:50%; left:50%; transform:translate(-50%, -50%); color: var(--text-secondary);">
-                <i data-feather="loader" class="spin"></i> 星图构建中...
-            </div>
+        <div id="timeline" hidden>
+            <h1 class="label">Archive</h1>
+            <nav id="topics" aria-label="按标签筛选"></nav>
+            <div id="years"></div>
         </div>
-
-        <div id="timeline-view"></div>
-
-    </div>
+        <div id="about" hidden>
+            <h1 class="label">About</h1>
+            <p>穿行，记录阅读、旅行和日常生活里的想法。</p>
+            <p>在<a href="#timeline">文集</a>里按时间翻阅，也可以去<a href="#graph">星空</a>看看不同文章之间的联系。</p>
+            <h2 class="label">Elsewhere</h2>
+            <a href="https://leo-dong-30.github.io/statistics-book/" target="_blank" rel="noopener">统计学笔记 ↗</a>
+        </div>
+        <div id="matches" hidden>
+            <p class="label" id="status" role="status"></p>
+            <div id="results"></div>
+        </div>
+        <div id="graph" hidden>
+            <canvas aria-hidden="true"></canvas>
+            <div class="sky-top">
+                <a href="#home">← 穿行</a>
+                <span id="count"></span>
+            </div>
+            <div id="stars" role="group" aria-label="文章星图"></div>
+            <div class="sky-bottom">
+                <span id="period"></span><span>TEXT / SIGNAL &nbsp; 01</span>
+            </div>
+            <aside hidden aria-live="polite">
+                <div></div>
+                <h1></h1>
+                <p></p>
+                <a>阅读全文 ↗</a>
+                <button type="button">返回全图</button>
+            </aside>
+            <div id="graph-loading" role="status">星图构建中…</div>
+        </div>
+    </main>
     <script type="module" src="assets/js/home.js"></script>
 </body>
 </html>

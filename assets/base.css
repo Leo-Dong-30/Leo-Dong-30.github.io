@@ -1,0 +1,69 @@
+﻿/* 穿行 · P2.2 选定的阅读参数 */
+:root {
+    --body-font: "Times New Roman", SimSun, "Songti SC", "Noto Serif CJK SC", serif;
+    --ui: system-ui, "Microsoft YaHei", sans-serif;
+    --mono: Consolas, monospace;
+    --paper: #fff;
+    --ink: #202020;
+    --muted: #707070;
+    --rule: #dedede;
+    --code: #0000000a;
+    --accent: #395b47;
+    --size: 19px;
+    --width: 680px;
+    --leading: 2;
+    --tracking: .01em;
+    --para: 1.4em;
+    --title: 28px;
+}
+body.dark-mode {
+    color-scheme: dark;
+    --paper: #151e1c;
+    --ink: #d4e4dd;
+    --muted: #aaa;
+    --rule: #505050;
+    --code: #ffffff10;
+    --accent: #9ac6b1;
+}
+* { box-sizing: border-box }
+html { scrollbar-width: none }
+html::-webkit-scrollbar { display: none }
+body {
+    margin: 0 auto;
+    width: min(var(--width), 88%);
+    padding: 62px 0 100px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.94 var(--body-font);
+    overflow-wrap: anywhere;
+}
+::selection { background: #71ac8a50 }
+a { color: inherit; text-decoration: none; text-underline-offset: .26em }
+a:hover, article a { text-decoration: underline; text-decoration-thickness: 1px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 }
+header, header nav, footer {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+}
+header { margin-bottom: 62px }
+.brand { font: bold 25px var(--body-font); letter-spacing: 4px }
+header nav, footer { color: var(--muted); font: 14px/1.8 var(--ui) }
+header nav { align-items: center }
+#themeButton { display: grid; place-items: center; width: 32px; height: 32px; font-size: 19px }
+time, .label { font: 14px/1.6 var(--mono); color: var(--muted) }
+
+header nav [aria-current] { color: var(--ink); text-decoration: underline }
+@media (max-width: 600px) {
+    body { --size: 18px; --title: 24px; padding: 36px 0 64px }
+    header { margin-bottom: 46px }
+    header nav { gap: 14px }
+}
+@media (max-width: 380px) {
+    header { gap: 8px }
+    header nav { gap: 10px }
+    .brand { letter-spacing: 2px }
+    #themeButton { width: 24px }
+}

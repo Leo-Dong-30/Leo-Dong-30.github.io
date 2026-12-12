@@ -1,4 +1,4 @@
-﻿import {readJson} from './shared.js';
+import {readJson} from './shared.js';
 
 export async function showMetadata(file) {
     const {nodes} = await readJson('data/articles.json');
@@ -16,10 +16,18 @@ export async function showMetadata(file) {
         }
     }
     for (const tag of meta.tags) {
-        const span = document.createElement('span');
-        span.textContent = '#' + tag;
-        tags.append(span);
+        const link = document.createElement('a');
+        link.href = 'index.html#timeline/' + encodeURIComponent(tag);
+        link.textContent = '#' + tag;
+        link.setAttribute('aria-label', '查看文集中的「' + tag + '」');
+        tags.append(link);
     }
+
+    const sky = document.createElement('a');
+    sky.id = 'viewInGraph';
+    sky.href = 'index.html#graph/' + encodeURIComponent(file);
+    sky.textContent = '在星空中查看这篇文章 ↗';
+    tags.append(sky);
 
     // catalog.py orders the four closest matches before the two distant ones.
     const suggested = meta.recommendations || [];

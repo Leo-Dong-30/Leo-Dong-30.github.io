@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'tools/writing'))
 import publish as p
+from catalog import excerpt_for
 from unittest.mock import patch
 
 def must_fail(func, *args):
@@ -13,6 +14,8 @@ def must_fail(func, *args):
         return
     raise AssertionError("Unexpected success")
 
+prose = "这是一段很长的正文，可以用来测试摘录能否跳过标题、代码和公式，直接展示自然段。"
+assert excerpt_for("# 标题\nPart 1\n```\n"+prose+"示例\n```\n$$abc$$\n"+prose) == prose
 with tempfile.TemporaryDirectory() as temp:
     root = Path(temp)
     p.BLOG = root / "repo"
@@ -34,7 +37,10 @@ with tempfile.TemporaryDirectory() as temp:
     note.write_text("正文\n![图](../附件/a%20b.png)",encoding="utf8")
     must_fail(p.prepare,"写作/测试.md")
     (p.VAULT/"附件/a b.png").write_bytes(b"image")
-    meta = p.prepare("写作/测试.md")[0]
+    choices = dict(pin=True, excerpt="正文")
+    must_fail(p.prepare, "写作/测试.md", dict(excerpt="private"))
+    meta = p.prepare("写作/测试.md", choices)[0]
+    must_fail(p.publish, "写作/测试.md", meta["token"])
     assert "![图](image/" in meta["body"]
     must_fail(p.publish,"写作/测试.md","expired")
     def offline(*args):
@@ -42,13 +48,19 @@ with tempfile.TemporaryDirectory() as temp:
             raise ValueError("offline")
         return g(*args)
     with patch.object(p,"git",offline):
-        assert "offline" in p.publish("写作/测试.md",meta["token"],use_model=False)["message"]
+        assert "offline" in p.publish("写作/测试.md",meta["token"],use_model=False,choices=choices)["message"]
     p.retry()
+    home=json.loads(g("show","HEAD:data/home.json"))
+    assert home == dict(pinned=meta["name"],excerpts={meta["name"]:"正文"})
     old = p.VAULT/"已发表"/meta["name"]
     note.rename(old)
     old.write_text("更新 #新文",encoding="utf8")
     rel = "已发表/"+old.name
     p.publish(rel,p.prepare(rel)[0]["token"],use_model=False)
+    assert json.loads(g("show","HEAD:data/home.json"))["excerpts"] == {}
+    unpin = dict(pin=False)
+    p.publish(rel,p.prepare(rel,unpin)[0]["token"],use_model=False,choices=unpin)
+    assert "pinned" not in json.loads(g("show","HEAD:data/home.json"))
     assert g("rev-parse","HEAD")==g("rev-parse","origin/main")
     assert "private" not in g("show","HEAD:data/articles.json")
     assert len(json.loads(g("show","HEAD:data/articles.json"))["nodes"])==1

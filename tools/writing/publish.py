@@ -10,7 +10,7 @@ from datetime import datetime
 from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from catalog import build
+from catalog import build, excerpt_for
 
 BLOG = Path(r"D:\Blog")
 VAULT = Path.home() / "Writing"
@@ -32,7 +32,24 @@ def digest(content):
     return hashlib.sha256(content).hexdigest()
 
 
-def prepare(relative):
+def home_settings(name, body, choices):
+    path = BLOG / "data/home.json"
+    settings = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
+    excerpts = settings.setdefault("excerpts", {})
+    if choices.get("pin") is True:
+        settings["pinned"] = name
+    elif choices.get("pin") is False and settings.get("pinned") == name:
+        settings.pop("pinned")
+    if "excerpt" in choices:
+        selected = choices["excerpt"].strip()
+        check(len(selected) <= 240 and selected in body, "摘录已变化或超过 240 字，请重新选取或恢复自动摘录")
+        excerpts[name] = selected
+    if not excerpts.get(name) or excerpts[name] not in body:
+        excerpts.pop(name, None)
+    return settings
+
+
+def prepare(relative, choices=None):
     note = VAULT / relative
     fresh = note.parent == VAULT / "写作"
     check((fresh or note.parent == VAULT / "已发表") and note.suffix == ".md"
@@ -81,8 +98,11 @@ def prepare(relative):
     pattern = r"!\[\[([^|\]\n]+)(?:\|([^\]\n]*))?\]\]|!\[(?P<alt>[^\]\n]*)\]\((<[^>\n]+>|[^)\n]+)\)"
     body = re.sub(pattern, image, text)
     check("![[" not in body, "存在未解析的嵌入内容，请检查")
-    token = digest(json.dumps([name, body, refs]).encode())
+    home = home_settings(name, body, choices or {})
+    token = digest(json.dumps([name, body, refs, home]).encode())
     return dict(name=name, title=title, token=token, fresh=fresh, body=body,
+                home=home, pinned=home.get("pinned") == name,
+                excerpt=home["excerpts"].get(name) or excerpt_for(body),
                 images=[x[0] for x in refs], count=len(re.sub(r"\s", "", body))), images
 
 
@@ -98,15 +118,15 @@ def retry():
     return dict(message="已推送到 GitHub，网站部署可能需要一点时间")
 
 
-def publish(relative, token, *, use_model=True):
+def publish(relative, token, *, use_model=True, choices=None):
     pending = VAULT / ".pending-blog"
     check(not pending.exists(), "请先运行「重试推送」")
-    meta, images = prepare(relative)
+    meta, images = prepare(relative, choices)
     check(token == meta["token"], "预览后内容已变化，请重新确认")
     check(git("branch", "--show-current") == "main" and
           git("rev-parse", "HEAD") == git("rev-parse", "origin/main"),
           "请先同步 main 分支，避免推送其他提交")
-    check(not git("status", "--porcelain", "--ignored", "--", "Article", "data/articles.json", "data/search.json")
+    check(not git("status", "--porcelain", "--ignored", "--", "Article", "data/articles.json", "data/search.json", "data/home.json")
           and not git("diff", "--cached", "--name-only"), "博客有未完成的修改，请先检查")
     remote = digest(git("remote", "get-url", "--push", "origin").encode())
     dest = BLOG / "Article" / meta["name"]
@@ -124,6 +144,7 @@ def publish(relative, token, *, use_model=True):
                 write(path, content)
         write(dest, meta["body"].encode())
         outputs, warning = build(BLOG, semantic=use_model)
+        outputs[BLOG / "data/home.json"] = (json.dumps(meta["home"], ensure_ascii=False, indent=2) + "\n").encode()
         for path, content in outputs.items():
             write(path, content)
         paths = [p.relative_to(BLOG).as_posix() for p in saved]
@@ -153,10 +174,14 @@ def publish(relative, token, *, use_model=True):
 if __name__ == "__main__":
     try:
         action, *args = sys.argv[1:]
+        options = json.loads(sys.stdin.buffer.read()) if args and args[-1] == "--options" else {}
+        if args and args[-1] == "--options":
+            args.pop()
         if action == "preview":
-            result = prepare(*args)[0]
+            result = prepare(*args, choices=options)[0]
+            del result["home"]
         elif action == "publish":
-            result = publish(*args)
+            result = publish(*args, choices=options)
         elif action == "retry":
             result = retry()
         else:

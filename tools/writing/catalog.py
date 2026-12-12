@@ -10,6 +10,33 @@ def serialize(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
 
 
+def excerpt_for(body):
+    """Choose prose without requiring a summary field on each note."""
+    block = None
+    fallback = ""
+    for line in body.splitlines():
+        s = line.strip()
+        fence = re.match(r"^(```|~~~|\$\$)", s)
+        if fence:
+            if not block and len(s) > 2 and s.startswith("$$") and s.endswith("$$"):
+                continue
+            if block is None or block == fence[0]:
+                block = None if block else fence[0]
+            continue
+        if block or not s or re.match(r"^(?:#|!|\||---|\*\*\*|<|Part\s+\d+\s*$)", s, re.I):
+            continue
+        s = re.sub(r"^([->*+]\s+|\d+[.)]\s+)", "", s)
+        s = re.sub(r"!?\[([^\]]*)\]\([^)]+\)", r"\1", s)
+        s = re.sub(r"\$[^$]+\$|`[^`]+`|\*\*|#", "", s).strip()
+        if not s:
+            continue
+        fallback = fallback or s
+        if len(s) >= 32:
+            stop = max(s.rfind(end, 32, 115) for end in "。！？")
+            return s[:stop + 1] if stop >= 0 else s[:110] + ("…" if len(s) > 110 else "")
+    return fallback
+
+
 def articles(root):
     for path in sorted((root / "Article").glob("*.md")):
         if path.is_symlink() or not re.fullmatch(r"\d{6}.+\.md", path.name):
@@ -17,8 +44,7 @@ def articles(root):
         body = path.read_text(encoding="utf-8-sig")
         name = path.name
         tags = list(dict.fromkeys(re.findall(r"#([\u4e00-\u9fa5a-zA-Z0-9_-]+)", body)))
-        excerpt = next((line.strip()[:100] + "..." for line in body.splitlines()
-                        if line.strip() and not line.strip().startswith("#")), "")
+        excerpt = excerpt_for(body)
         yield dict(file=name, title=name[6:-3], date=f"20{name[:2]}-{name[2:4]}-{name[4:6]}",
                    tags=tags or ["未分类"], excerpt=excerpt, fullContent=body,
                    char_count=len(re.sub(r"\s", "", body)))
