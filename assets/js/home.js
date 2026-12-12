@@ -47,7 +47,10 @@ function setup({nodes, links}) {
         }
     }
     input.oninput = search;
-    switchView(window.innerWidth > 768 && !query());
+    const showInitialView = () => switchView(location.hash === '#graph' ||
+        (location.hash !== '#timeline' && window.innerWidth > 768 && !query()));
+    window.addEventListener('hashchange', showInitialView);
+    showInitialView();
     search();
 }
 

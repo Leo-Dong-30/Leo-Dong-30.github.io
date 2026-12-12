@@ -1,0 +1,161 @@
+﻿/* 穿行 · P2.2 选定的阅读参数 */
+:root {
+    --body-font: "Times New Roman", SimSun, "Songti SC", "Noto Serif CJK SC", serif;
+    --ui: system-ui, "Microsoft YaHei", sans-serif;
+    --mono: Consolas, monospace;
+    --paper: #fff;
+    --ink: #202020;
+    --muted: #707070;
+    --rule: #dedede;
+    --code: #0000000a;
+    --accent: #395b47;
+    --size: 19px;
+    --width: 680px;
+    --leading: 2;
+    --tracking: .01em;
+    --para: 1.4em;
+    --title: 28px;
+}
+body.dark-mode {
+    color-scheme: dark;
+    --paper: #151e1c;
+    --ink: #d4e4dd;
+    --muted: #aaa;
+    --rule: #505050;
+    --code: #ffffff10;
+    --accent: #9ac6b1;
+}
+* { box-sizing: border-box }
+html { scrollbar-width: none }
+html::-webkit-scrollbar { display: none }
+body {
+    margin: 0 auto;
+    width: min(var(--width), 88%);
+    padding: 62px 0 100px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.94 var(--body-font);
+    overflow-wrap: anywhere;
+}
+::selection { background: #71ac8a50 }
+a { color: inherit; text-decoration: none; text-underline-offset: .26em }
+a:hover, article a { text-decoration: underline; text-decoration-thickness: 1px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 }
+header, header nav, footer, .rec-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+}
+header { margin-bottom: 62px }
+.brand { font: bold 25px var(--body-font); letter-spacing: 4px }
+header nav, footer, #tags, #contents nav { color: var(--muted); font: 14px/1.8 var(--ui) }
+header nav { align-items: center }
+#themeButton { display: grid; place-items: center; width: 32px; height: 32px; font-size: 19px }
+time, summary, #recommendations h2 { font: 14px/1.6 var(--mono); color: var(--muted) }
+#articleTitle { margin: 12px 0 42px; font-size: var(--title); line-height: 1.5 }
+article { font-size: var(--size); line-height: var(--leading); letter-spacing: var(--tracking) }
+article p { margin: var(--para) 0 }
+article :is(h1,h2,h3,h4,h5,h6) {
+    font-size: 1em;
+    line-height: 1.6;
+    margin: 2.2em 0 .75em;
+    scroll-margin-top: 56px;
+}
+article :is(h1,h2) { font-size: 23px }
+article h3 { font-size: 20px }
+article > :first-child { margin-top: 0 }
+article a { color: var(--accent) }
+article a:hover { text-decoration-thickness: 2px }
+article blockquote {
+    margin: 2em 0;
+    padding-left: 1.2em;
+    border-left: 1px solid var(--rule);
+    color: var(--muted);
+}
+article :is(ul,ol) { padding-left: 1.55em }
+article li + li { margin-top: .55em }
+article li::marker { color: var(--muted) }
+article hr, #tags::before {
+    display: block;
+    text-align: center;
+    border: 0;
+    color: var(--muted);
+    font: 18px/1 var(--body-font);
+    margin: 2.6em auto;
+}
+article hr::after, #tags::before { content: "·　·　·" }
+article code { font: .85em/1.65 var(--mono) }
+article pre, article :not(pre) > code { background: var(--code); border-radius: 3px }
+article :not(pre) > code { padding: .12em .35em }
+article pre { padding: 1em 1.2em; line-height: 1.45 }
+article pre, article table, article .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100% }
+article table { display: block; border-collapse: collapse; font-size: .93em; margin: 2em 0 }
+th, td { padding: .4em .95em; border-bottom: 1px solid var(--rule); white-space: nowrap }
+article .katex { font-size: 1.08em; letter-spacing: normal }
+article .katex-display { padding: .5em 0; margin: 1.7em 0 }
+article mark { color: inherit; background: #79b28f50 }
+article img { display: block; max-width: 100%; height: auto; margin: 1.5em auto; cursor: zoom-in }
+article a img { cursor: pointer }
+body:has(dialog[open]) { overflow: hidden }
+dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%; height: 100%;
+    max-width: none; max-height: none;
+    border: 0; margin: 0; padding: 0;
+    background: #0c0e0df5; cursor: zoom-out;
+}
+dialog[open] { display: grid; place-items: center }
+dialog img { max-width: 100%; max-height: 100dvh; object-fit: contain }
+dialog button {
+    position: absolute; top: 16px; right: 16px; color: #fff;
+    background: #111a; border-radius: 50%; width: 44px; height: 44px;
+    font: 28px/1 var(--ui);
+}
+summary { cursor: pointer }
+#contents { margin-bottom: 2em }
+#contents nav { margin-top: 12px }
+#contents a { display: block; padding: 5px 0 }
+#contents [aria-current] { color: var(--ink); font-weight: 600 }
+@media (min-width: 1140px) {
+    #contents {
+        position: fixed;
+        top: min(26vh, 232px);
+        left: calc(50% + var(--width)/2 + 46px);
+        width: min(195px, 50vw - 407px);
+        max-height: 68vh;
+        overflow: auto;
+        scrollbar-width: thin;
+    }
+    summary { list-style: none }
+}
+#tags { display: flex; flex-wrap: wrap; gap: .35em 1.15em }
+#tags:empty { display: none }
+#tags::before { flex-basis: 100%; margin: 3em 0 }
+#recommendations section { margin-top: 48px }
+#recommendations h2 { margin: 0 0 16px }
+.rec-link { padding: 5px 0; line-height: 1.65 }
+.rec-link time { flex: none; white-space: nowrap }
+footer { margin-top: 72px }
+@media (max-width: 600px) {
+    body { --size: 18px; --title: 24px; padding: 36px 0 64px }
+    header { margin-bottom: 46px }
+    header nav { gap: 14px }
+    #articleTitle { margin-bottom: 32px }
+    article :is(h1,h2) { font-size: 21px }
+    .rec-link { font-size: 16px; gap: 12px }
+    .rec-link time { font-size: 12px }
+}
+@media print {
+    body, body.dark-mode {
+        width: auto; padding: 0; color-scheme: light;
+        --paper: white; --ink: black; --muted: #555; --accent: black;
+        --size: 12pt; --leading: 1.7;
+    }
+    header, footer, #contents, #tags, #recommendations, dialog[open] { display: none }
+    article pre { white-space: pre-wrap }
+    article :is(h2,h3,h4) { break-after: avoid }
+    article img { break-inside: avoid; max-height: 80vh }
+}

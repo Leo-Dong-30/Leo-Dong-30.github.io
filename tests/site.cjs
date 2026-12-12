@@ -37,12 +37,26 @@ async function test(browser) {
     assert.equal(searches,1);
     await page.locator('.timeline-title a').filter({hasText:latest.title}).first().click();
     await page.waitForSelector('#content p');
-    await page.waitForSelector('.rec-card');
-    assert.equal(await page.title(),latest.title);
+    await page.waitForSelector('.rec-link');
+    assert.equal(await page.title(),latest.title + ' · 穿行');
+    assert.equal(await page.locator('#date').getAttribute('datetime'), latest.date);
+    assert.equal(await page.locator('#recommendations section:first-child a').count(),
+        Math.min(4, latest.recommendations.length));
+    assert.equal(await page.locator('#recommendations section:nth-child(2) a').count(),
+        Math.max(0, latest.recommendations.length - 4));
+    assert.equal(await page.locator('article').evaluate(el => getComputedStyle(el).fontSize), '19px');
+    assert.equal(await page.locator('main').evaluate(el => el.clientWidth), 680);
+    await page.goto(base + 'Reading.html?file=' + encodeURIComponent(latest.file));
+    await page.waitForSelector('.rec-link');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.route('**/data/articles.json', r => r.fulfill({status:503,body:'offline'}));
+    const failedIndex = page.waitForResponse(r => r.url().endsWith('/data/articles.json') && r.status() === 503);
     await page.reload();
+    await failedIndex;
     await page.waitForSelector('#content p');
-    assert.equal(await page.title(),latest.title);
+    assert.equal(await page.title(),latest.title + ' · 穿行');
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    assert.equal(await page.locator('#date').getAttribute('datetime'), latest.date);
     await page.unroute('**/data/articles.json');
     await page.setViewportSize({width:390,height:844});
     await page.goto(base + 'index.html');

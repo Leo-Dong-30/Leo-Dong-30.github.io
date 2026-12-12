@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>阅读</title>
-    <link rel="stylesheet" href="assets/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>阅读 · 穿行</title>
+    <link rel="stylesheet" href="assets/reader.css">
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js"></script>
     <script defer src="https://unpkg.com/feather-icons"></script>
@@ -12,38 +12,37 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 </head>
-<body>
-
-    <header class="header">
-        <div class="logo"><a href="index.html">穿行</a></div>
-        <nav class="nav">
-            <a href="index.html" style="font-size: 0.9rem; display: flex; align-items: center;">
-                <i data-feather="arrow-left" style="width: 16px; margin-right: 4px;"></i> 返回
-            </a>
-            <button class="nav-icon-btn" id="themeButton" title="日/夜模式">
-                <i data-feather="moon" width="18"></i>
-            </button>
+<body id="top">
+    <script>
+        history.scrollRestoration = 'manual';
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+        } catch {}
+    </script>
+    <header>
+        <a class="brand" href="index.html">穿行</a>
+        <nav aria-label="站点导航">
+            <a href="index.html#timeline">文集</a>
+            <a href="index.html#graph">星空</a>
+            <button type="button" id="themeButton" aria-label="切换日夜模式" title="切换日夜模式">☾</button>
         </nav>
     </header>
-
-    <div style="max-width: 900px; margin: 40px auto; padding: 0 20px;">
-        <div class="article-header">
-            <h1 id="articleTitle">加载中...</h1>
-            <div id="articleMeta" style="text-align: center; color: var(--text-secondary); margin-bottom: 40px; font-family: var(--font-sans);"></div>
-        </div>
-
-        <div class="markdown-body" id="content">
-        </div>
-
-        <div id="recommendation-section" class="recommendation-container" style="display:none;">
-            <div class="rec-header">
-                <i data-feather="link"></i>
-                <span>语义相关</span>
-            </div>
-            <div id="recommendation-list" class="rec-list">
-                </div>
-        </div>
-    </div>
+    <main>
+        <time id="date"></time>
+        <h1 id="articleTitle">加载中…</h1>
+        <details id="contents" hidden>
+            <summary>Contents</summary>
+            <nav aria-label="章节目录"></nav>
+        </details>
+        <article id="content"></article>
+        <div id="tags"></div>
+        <div id="recommendations"></div>
+    </main>
+    <footer><a id="home" href="index.html">← Home</a><a href="#top">↑ Top</a></footer>
+    <dialog aria-label="查看大图">
+        <button type="button" autofocus aria-label="关闭大图">×</button>
+        <img alt="">
+    </dialog>
     <script type="module" src="assets/js/reader.js"></script>
 </body>
 </html>
