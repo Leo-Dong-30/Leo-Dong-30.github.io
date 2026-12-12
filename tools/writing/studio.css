@@ -1,0 +1,27 @@
+body.theme-light {
+  --background-primary:#faf9f6; --background-secondary:#f2f0eb;
+  --text-normal:#292824; --text-muted:#80796e; --interactive-accent:#776449;
+  --text-selection:rgba(160,131,84,.2);
+}
+body.theme-dark {
+  --background-primary:#1c1c1b; --background-secondary:#171716;
+  --text-normal:#e0dcd2; --text-muted:#a39e93; --interactive-accent:#927a55;
+  --text-selection:rgba(199,166,112,.25);
+}
+body {
+  --file-line-width: 700px;
+  --font-text-override: "Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  --line-height-normal:1.98;
+  --h1-size:1.65em; --h2-size:1.35em; --h3-size:1.15em;
+  --inline-title-size:1.8em; --inline-title-weight:600;
+  --blockquote-border-color:var(--text-faint);
+  --link-color:var(--text-muted);
+}
+.markdown-source-view.mod-cm6 .cm-content, .markdown-reading-view .markdown-preview-sizer {
+  padding-top:clamp(28px,6vh,80px);
+}
+.markdown-source-view .cm-line, .markdown-rendered p {letter-spacing:.025em}
+.inline-title {letter-spacing:.045em; margin-bottom:1.6em}
+.workspace-leaf-content[data-type=markdown] .view-header:not(:hover) {opacity:.35}
+.status-bar:not(:hover) {opacity:.22}
+body .workspace-ribbon {display:none}

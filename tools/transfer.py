@@ -9,7 +9,7 @@ log = logging.getLogger('werkzeug')
 log.setLevel(logging.ERROR)
 
 app = Flask(__name__)
-UPLOAD_FOLDER = 'uploads'
+UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "uploads"))
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
@@ -37,7 +37,7 @@ HTML_TEMPLATE = """
         .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); width: 100%; max-width: 500px; margin-bottom: 20px; }
         h3 { margin-top: 0; color: #1a73e8; border-bottom: 1px solid #eee; padding-bottom: 10px; }
         .ip-tag { font-size: 12px; color: #888; margin-bottom: 15px; display: block; }
-        
+
         /* 上传区域 */
         .upload-section { text-align: center; }
         input[type="file"] { margin: 15px 0; width: 100%; }
@@ -100,7 +100,7 @@ HTML_TEMPLATE = """
 
             status.innerText = `⏳ 正在传输 ${files.length} 个文件...`;
             status.style.color = "#1a73e8";
-            
+
             fetch('/upload', { method: 'POST', body: formData })
             .then(res => res.json())
             .then(data => {
@@ -124,8 +124,8 @@ HTML_TEMPLATE = """
 @app.route('/')
 def index():
     # 获取上传目录下的所有文件并按时间倒序排列（新文件在上）
-    files = sorted(os.listdir(app.config['UPLOAD_FOLDER']), 
-                   key=lambda x: os.path.getmtime(os.path.join(app.config['UPLOAD_FOLDER'], x)), 
+    files = sorted(os.listdir(app.config['UPLOAD_FOLDER']),
+                   key=lambda x: os.path.getmtime(os.path.join(app.config['UPLOAD_FOLDER'], x)),
                    reverse=True)
     return render_template_string(HTML_TEMPLATE, server_ip=get_local_ip(), files=files)
 
@@ -135,12 +135,12 @@ def upload_file():
     uploaded_files = request.files.getlist('files')
     if not uploaded_files:
         return {"status": "error", "message": "No files"}, 400
-    
+
     for file in uploaded_files:
         if file.filename:
             file.save(os.path.join(app.config['UPLOAD_FOLDER'], file.filename))
             print(f"成功接收: {file.filename}")
-            
+
     return {"status": "success", "count": len(uploaded_files)}
 
 @app.route('/download/<filename>')
@@ -153,18 +153,18 @@ if __name__ == '__main__':
     local_ip = get_local_ip()
     port = 5000
     target_url = f"http://{local_ip}:{port}"
-    
+
     print("="*50)
     print(f"全功能互传服务启动！")
     print("-" * 50)
-    
+
     qr = qrcode.QRCode(version=1, border=1)
     qr.add_data(target_url)
     qr.make(fit=True)
     qr.print_ascii(invert=True)
-    
+
     print("-" * 50)
     print(f"手机扫码访问: {target_url}")
     print("="*50)
-    
+
     app.run(host='0.0.0.0', port=port, debug=False)
