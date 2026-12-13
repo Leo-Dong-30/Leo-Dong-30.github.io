@@ -31,7 +31,7 @@
 | `tools/transfer.py` | 独立的局域网文件快传工具，使用 Flask 和 qrcode，不参与博客发布 |
 | `tests/` | 临时 Git 仓库测试和浏览器测试 |
 
-浏览器先取正文，随后加载推荐。首页首次搜索才下载全文。发布时 catalog.py 扫描公开目录，semantic.py 在独立进程中离线使用 MiniLM，按分段内容缓存向量。超过 60 秒或模型不可用时沿用已有推荐，下一次成功构建会补齐。模型缓存、上传目录、临时构建和虚拟环境都不进入版本库。
+浏览器先取正文，随后加载推荐。首页首次搜索才下载全文。发布时 `catalog.py` 扫描公开目录，`semantic.py` 在独立进程中离线运行 MiniLM。超过模型输入上限的文本块按窗口分次编码，块内按有效词元数加权合并，再对各块取平均。每篇文章缓存一个归一化向量。阅读页按余弦相似度推荐文章，星空连接相似度大于 0.6 的文章。超过 60 秒或模型不可用时沿用已有推荐，下一次成功构建会补齐。模型缓存、上传目录、临时构建和虚拟环境都不进入版本库。
 
 ## 维护
 
@@ -55,8 +55,17 @@
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 tests/test_publish.py
+.\.venv\Scripts\python.exe -X utf8 tests/test_semantic.py
 npm.cmd install --prefix .cache --no-save --ignore-scripts playwright-core
 node tests/deployment.cjs
 node tests/site.cjs
 node tests/site.cjs --live
 ```
+
+## 更新记录
+
+### 2026-12-13　修复离线推荐遗漏正文的问题
+
+- 超出 MiniLM 单次输入上限的内容会继续分批处理，只有一两个字的随笔也会保留正文。
+- 向量缓存加入编码版本。首次重建时重新计算旧向量，之后复用未改动文章的向量。
+- 写作和发布操作保持不变。下次成功重建并发布索引后，阅读页推荐和星空连线会随之更新。
