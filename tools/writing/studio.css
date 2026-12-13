@@ -1,27 +1,84 @@
+/* 穿行 · Writing | Keep editor geometry independent of the surrounding controls. */
 body.theme-light {
-  --background-primary:#faf9f6; --background-secondary:#f2f0eb;
-  --text-normal:#292824; --text-muted:#80796e; --interactive-accent:#776449;
-  --text-selection:rgba(160,131,84,.2);
+    --background-primary: #fff;
+    --background-secondary: #fafafa;
+    --text-normal: #202020;
+    --text-muted: #707070;
+    --studio-rule: #dedede;
+    --studio-accent: #395b47;
+    --studio-code: #0000000a;
 }
 body.theme-dark {
-  --background-primary:#1c1c1b; --background-secondary:#171716;
-  --text-normal:#e0dcd2; --text-muted:#a39e93; --interactive-accent:#927a55;
-  --text-selection:rgba(199,166,112,.25);
+    --background-primary: #151e1c;
+    --background-secondary: #121a18;
+    --text-normal: #d4e4dd;
+    --text-muted: #aaa;
+    --studio-rule: #505050;
+    --studio-accent: #9ac6b1;
+    --studio-code: #ffffff10;
 }
-body {
-  --file-line-width: 700px;
-  --font-text-override: "Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
-  --line-height-normal:1.98;
-  --h1-size:1.65em; --h2-size:1.35em; --h3-size:1.15em;
-  --inline-title-size:1.8em; --inline-title-weight:600;
-  --blockquote-border-color:var(--text-faint);
-  --link-color:var(--text-muted);
+.workspace-leaf-content[data-type="markdown"] {
+    --file-line-width: 680px;
+    --font-text: "Times New Roman", SimSun, "Songti SC", "Noto Serif CJK SC", serif;
+    --font-monospace: Consolas, monospace;
+    --line-height-normal: 2;
+    --p-spacing: 1.4em;
+    --inline-title-size: 1.474em;
+    --inline-title-weight: 700;
+    --inline-title-line-height: 1.5;
+    --h1-size: 1.21em;
+    --h2-size: 1.21em;
+    --h3-size: 1.053em;
+    --h4-size: 1em;
+    --h5-size: 1em;
+    --h6-size: 1em;
+    --blockquote-border-color: var(--studio-rule);
+    --blockquote-border-thickness: 1px;
+    --blockquote-color: var(--text-muted);
+    --list-marker-color: var(--text-muted);
+    --code-background: var(--studio-code);
+    --code-size: .85em;
+    --link-color: var(--studio-accent);
+    --link-external-color: var(--studio-accent);
+    --link-color-hover: var(--text-normal);
+    --tag-background: transparent;
+    --tag-background-hover: var(--studio-code);
+    --tag-color: var(--studio-accent);
+    --tag-color-hover: var(--text-normal);
+    --tag-padding-x: 0;
+    --tag-padding-y: 0;
+    --tag-size: .92em;
+    --text-selection: #71ac8a50;
+    --caret-color: var(--studio-accent);
 }
-.markdown-source-view.mod-cm6 .cm-content, .markdown-reading-view .markdown-preview-sizer {
-  padding-top:clamp(28px,6vh,80px);
+.markdown-source-view.mod-cm6 .cm-editor,
+.markdown-reading-view .markdown-preview-view {
+    /* Writing uses 18px by default. Keep the user's font-size control responsive. */
+    font-size: calc(var(--font-text-size, 18px) + 1px);
+    font-family: var(--font-text);
 }
-.markdown-source-view .cm-line, .markdown-rendered p {letter-spacing:.025em}
-.inline-title {letter-spacing:.045em; margin-bottom:1.6em}
-.workspace-leaf-content[data-type=markdown] .view-header:not(:hover) {opacity:.35}
-.status-bar:not(:hover) {opacity:.22}
-body .workspace-ribbon {display:none}
+.markdown-source-view .cm-line,
+.markdown-rendered p { letter-spacing: .01em }
+.markdown-source-view .cm-inline-code,
+.markdown-source-view .HyperMD-codeblock,
+.markdown-rendered code { letter-spacing: normal }
+.workspace-leaf-content[data-type="markdown"] .inline-title {
+    font-family: var(--font-text);
+    letter-spacing: normal;
+    margin-bottom: 42px;
+}
+.markdown-source-view.mod-cm6 .cm-content { padding-top: 0 }
+.markdown-source-view .cm-formatting:not(.cm-formatting-code) { color: var(--text-muted) }
+.markdown-source-view .cm-scroller,
+.markdown-reading-view .markdown-preview-view { scrollbar-width: none }
+
+/* Focus only changes opacity, so the cursor and lines stay in place. */
+body .workspace-ribbon { display: none }
+.workspace-leaf-content[data-type="markdown"] .view-header:not(:hover, :focus-within),
+.status-bar:not(:hover, :focus-within) { opacity: .35 }
+body:has(.markdown-source-view .cm-focused) .workspace-split.mod-sidedock:not(:hover, :focus-within) {
+    opacity: .38;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .workspace-split.mod-sidedock, .view-header, .status-bar { transition: opacity .25s ease }
+}
